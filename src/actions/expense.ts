@@ -38,3 +38,28 @@ export const createExpense = async(data:{
 
     revalidatePath('/dashboard/expenses')
 }
+
+
+export const updateExpense = async (id:number,data:{title?:string;amount?:number;category?:string})=>{
+    const session = await auth()
+    if(!session?.user?.id)return {error:'Not authenticated'}
+
+    await prisma.expenses.update({
+        where:{id,userId:Number(session.user.id)},
+        data
+    })
+
+    revalidatePath('/dashboard/expenses')
+}
+
+
+export const deleteExpense = async(id:number)=>{
+    const session = await auth()
+    if(!session?.user?.id)return {error:'Not authenticated'}
+
+    await prisma.expenses.delete({
+        where:{id,userId:Number(session.user.id)}
+    })
+
+    revalidatePath('/dashboard/expenses')
+}
